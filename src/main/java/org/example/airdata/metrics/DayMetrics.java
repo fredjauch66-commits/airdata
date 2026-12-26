@@ -39,7 +39,13 @@ public record DayMetrics(
         String wakeTime,
         Integer napMinutes,
 
-        Long steps) {
+        Long steps,
+
+        // Stress: heart rate at rest vs your last 14 days, 0-3.
+        Stress.Day stress,
+
+        // Body age from the last 30 full days.
+        BodyAge.Result bodyAge) {
 
     public record WorkoutStrain(String name, String start, int minutes, Integer avgHr, Integer peakHr, Double calories, double strain) {}
 }

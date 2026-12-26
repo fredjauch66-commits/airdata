@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,479 +7,414 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<meta name="theme-color" content="#101010">
+<meta name="theme-color" content="#1d1420">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-  .viz-root {
-    color-scheme: light;
-    --surface-0: #f6f6f4;
-    --surface-1: #ffffff;
-    --border: #e4e4e0;
-    --grid: #ececea;
-    --text-primary: #191919;
-    --text-secondary: #666666;
-    --series-1: #257de0;
-    --series-2: #f47230;
-    --series-3: #00b894;
-    --series-4: #f2a600;
-    --series-7: #6a4ce2;
-    --seq-1: #84b9f3; --seq-2: #519ced; --seq-3: #257de0; --seq-4: #1757ac; --seq-5: #0e3d7e;
-    --track: #e4eefb;
-    --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+  :root { color-scheme: dark; --bg: #1d1420; --panel: #2a1e2e; --line: #46354b; --ink: #f8eff1; --soft: #c2afc3;
+    --calm: #8fcbdc; --medium: #f4b469; --high: #ff6464; --strain: #ff8f6b; --sleep: #b7a4fa;
+    --good: #7fd6a0; --warn: #f4b469; --bad: #ff6464; --none: #5b4961; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 ui-rounded, "SF Pro Rounded", "Segoe UI", Roboto, system-ui, sans-serif; overflow-x: clip; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; }
+  :focus-visible { outline: 3px solid var(--calm); outline-offset: 2px; }
+  h2 { font-size: 20px; line-height: 1.2; margin: 0; font-weight: 700; }
+  .soft { color: var(--soft); } .small { font-size: 14px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  header { display: flex; align-items: center; gap: 4px; min-height: 48px; }
+  header h1 { font-size: 20px; margin: 0; font-weight: 750; }
+  header .gap { flex: 1; }
+  .icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
+  .icon:hover { background: var(--panel); } .icon:disabled { opacity: .3; }
+  .icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .daynav { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .daynav strong { min-width: 9em; text-align: center; font-size: 17px; }
+  .banner { background: var(--panel); border-radius: 14px; padding: 12px 16px; margin: 8px 0; font-size: 15px; }
+  .banner a { color: var(--calm); font-weight: 700; }
+  .bar { height: 8px; border-radius: 9px; background: var(--line); overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; border-radius: 9px; background: var(--calm); }
+
+  .top { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 820px) { .top { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: stretch; } }
+  .stress { background: var(--panel); border-radius: 26px; padding: 18px 16px; display: flex; flex-direction: column; }
+  .stress h2 { padding-inline: 4px; }
+  #dial { display: block; width: 100%; max-width: 420px; margin: 2px auto 0; touch-action: pan-y; cursor: pointer; border-radius: 50%; }
+  #dial text { fill: var(--soft); font-size: 14px; text-anchor: middle; }
+  #dial .big { fill: var(--ink); font-size: 76px; font-weight: 750; letter-spacing: -2px; }
+  #dial .word { fill: var(--ink); font-size: 19px; font-weight: 700; }
+  .split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: auto; padding: 12px 4px 0; }
+  .split b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
+  .split span { font-size: 14px; color: var(--soft); }
+  .split div { border-top: 4px solid; padding-top: 6px; }
+  .hint { margin: 12px 4px 0; font-size: 15px; }
+
+  .tiles { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+  .tile { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 16px; align-items: center; text-align: left; background: var(--panel); border-radius: 26px; padding: 14px 16px; border: 2px solid transparent; }
+  .tile[aria-pressed="true"] { border-color: var(--soft); }
+  .tile svg { width: 92px; height: 92px; display: block; }
+  .tile svg text { fill: var(--ink); font-size: 27px; font-weight: 750; text-anchor: middle; dominant-baseline: central; }
+  .tile b { font-size: 18px; display: block; }
+  .tile span { display: block; font-size: 15px; color: var(--soft); line-height: 1.35; margin-top: 2px; }
+
+  .wide strong { font-size: 38px; font-weight: 750; text-align: center; letter-spacing: -1px; }
+  .ages { margin-top: 8px; } .ages div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 9px 0; }
+  .ages span { color: var(--soft); } .ages span b { color: var(--ink); } .ages em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ages i { grid-column: 1 / -1; height: 8px; border-radius: 9px; position: relative; background: linear-gradient(90deg, var(--line) calc(50% - 1px), var(--soft) 0 calc(50% + 1px), var(--line) 0); }
+  .ages u { position: absolute; top: 0; height: 8px; border-radius: 9px; }
+  @media (max-width: 819px) {
+    .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .tile { display: flex; flex-direction: column; align-items: center; gap: 0; text-align: center; padding: 14px 8px; border-radius: 22px; }
+    .tile svg { width: 100%; max-width: 104px; height: auto; margin: 0 auto 4px; }
+    .tile b { font-size: 16px; } .tile span { font-size: 13px; }
+    .tile.wide { grid-column: 1 / -1; display: grid; grid-template-columns: 104px minmax(0, 1fr); text-align: left; padding: 14px 16px; } .wide span { font-size: 15px; }
   }
-  @media (prefers-color-scheme: dark) {
-    :root:where(:not([data-theme="light"])) .viz-root {
-      color-scheme: dark;
-      --surface-0: #101010; --surface-1: #191919; --border: #2c2c2c; --grid: #262626;
-      --text-primary: #efefef; --text-secondary: #9c9c9c;
-      --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; --series-7: #9887ef;
-      --seq-1: #1757ac; --seq-2: #2370cd; --seq-3: #338ced; --seq-4: #6aabf1; --seq-5: #b6d5f8;
-      --track: #1d2a3a;
-    }
-  }
-  :root[data-theme="dark"] .viz-root {
-    color-scheme: dark;
-    --surface-0: #101010; --surface-1: #191919; --border: #2c2c2c; --grid: #262626;
-    --text-primary: #efefef; --text-secondary: #9c9c9c;
-    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; --series-7: #9887ef;
-    --seq-1: #1757ac; --seq-2: #2370cd; --seq-3: #338ced; --seq-4: #6aabf1; --seq-5: #b6d5f8;
-    --track: #1d2a3a;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh;
-    padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 20px max(20px, env(safe-area-inset-left)); }
-  @media (max-width: 560px) { .viz-root { padding-left: 12px; padding-right: 12px; } .hero { font-size: 48px; } header { gap: 8px; } }
-  .banner { border: 1px solid var(--border); background: var(--surface-1); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 13px; }
-  .banner a { color: var(--series-1); font-weight: 600; }
-  dialog { border: 1px solid var(--border); border-radius: 14px; background: var(--surface-1); color: var(--text-primary); padding: 20px; width: min(380px, 92vw); }
-  dialog::backdrop { background: rgba(0,0,0,.45); }
-  dialog h3 { margin: 0 0 4px; font-size: 16px; }
-  dialog label { display: grid; gap: 4px; margin-top: 12px; font-size: 13px; color: var(--text-secondary); }
-  dialog input, dialog select { font: inherit; color: var(--text-primary); background: var(--surface-0); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; }
-  dialog .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
-  dialog .primary { background: var(--series-1); border-color: var(--series-1); color: #fff; font-weight: 600; }
-  dialog .danger { color: var(--critical); }
-  dialog .account { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  #formError { color: var(--critical); font-size: 13px; min-height: 1em; margin-top: 8px; }
-  .wrap { max-width: 1120px; margin: 0 auto; }
-  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-  header h1 { font-size: 18px; margin: 0 8px 0 0; font-weight: 650; }
-  .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); }
-  .spacer { flex: 1; }
-  button, select { font: inherit; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border);
-    border-radius: 8px; padding: 5px 10px; cursor: pointer; }
-  button:disabled { opacity: .4; cursor: default; }
-  .seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); }
-  .seg { display: inline-flex; gap: 4px; }
-  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .ring { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 16px 8px 14px; border-radius: 14px;
-    background: var(--surface-1); border: 1px solid var(--border); cursor: pointer; color: var(--text-primary); min-width: 0; }
-  .ring:hover { border-color: var(--text-secondary); }
-  .ring[aria-expanded="true"] { border-color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--text-primary); }
-  .ring svg { width: 100%; max-width: 150px; height: auto; display: block; }
-  .ring .arc { animation: ring-sweep .8s cubic-bezier(.2,.7,.2,1); }
-  @keyframes ring-sweep { from { stroke-dashoffset: var(--empty); } }
-  @media (prefers-reduced-motion: reduce) { .ring .arc { animation: none; } }
-  .ring-value { fill: var(--text-primary); font-size: 30px; font-weight: 650; }
-  .ring-unit { fill: var(--text-secondary); font-size: 14px; font-weight: 500; }
-  .ring-label { font-weight: 600; font-size: 14px; margin-top: 6px; }
-  .ring-sub { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .detail { margin-top: 12px; }
-  .detail-title { font-weight: 650; font-size: 15px; margin-bottom: 8px; }
-  .detail-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 13px; }
-  @media (max-width: 560px) { .rings { gap: 8px; } .ring { padding: 12px 4px 10px; } .ring-label { font-size: 13px; } }
-  @media (max-width: 860px) { .grid3 { grid-template-columns: 1fr; } }
-  .label { color: var(--text-secondary); font-size: 13px; }
-  .hero { font-size: 56px; font-weight: 650; line-height: 1.05; margin: 6px 0 4px; }
-  .value { font-size: 34px; font-weight: 600; line-height: 1.1; margin: 6px 0 4px; }
-  .unit { font-size: 16px; color: var(--text-secondary); font-weight: 500; }
-  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-  .rows { margin-top: 12px; display: grid; gap: 6px; }
-  .row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
-  .row span:last-child { font-variant-numeric: tabular-nums; }
-  .muted { color: var(--text-secondary); }
-  .flag { font-size: 13px; margin-top: 8px; color: var(--text-primary); }
-  .thinbar { display: flex; gap: 2px; height: 8px; margin-top: 12px; }
-  .thinbar div { border-radius: 999px; min-width: 0; }
-  .tallbar { display: flex; gap: 2px; height: 28px; margin-top: 12px; }
-  .tallbar div { border-radius: 4px; color: #fff; font-size: 12px; font-weight: 600; padding: 0 6px; display: flex;
-    align-items: center; overflow: hidden; white-space: nowrap; min-width: 0; }
-  .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
-  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
-  h2 { font-size: 15px; margin: 24px 0 10px; font-weight: 650; }
-  .chart { position: relative; }
-  .chart svg { display: block; width: 100%; height: 180px; overflow: visible; }
-  .chart h3 { font-size: 13px; font-weight: 600; margin: 0 0 4px; }
-  .tick { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
-  .gridline { stroke: var(--grid); stroke-width: 1; }
-  .tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
-    border-radius: 8px; padding: 6px 9px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.18); white-space: nowrap;
-    display: none; z-index: 5; color: var(--text-primary); }
-  .stack { display: grid; gap: 12px; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-  th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--border); }
-  th:first-child, td:first-child { text-align: left; }
-  th { color: var(--text-secondary); font-weight: 500; }
-  .workouts { margin-top: 10px; font-size: 13px; display: grid; gap: 4px; }
-  .empty { color: var(--text-secondary); padding: 40px; text-align: center; }
-  .note { font-size: 12px; color: var(--text-secondary); margin-top: 20px; }
+
+  .more { display: grid; gap: 14px; margin-top: 14px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 820px) { .more { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } }
+  .box { background: var(--panel); border-radius: 26px; padding: 20px; }
+  .box dl { margin: 10px 0 0; }
+  .box dl div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .box dl div:first-child { border: 0; }
+  .box dt { color: var(--soft); } .box dd { margin: 0; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .box dd small { font-weight: 400; color: var(--soft); font-size: 14px; }
+  .parts { display: flex; gap: 3px; height: 14px; margin: 14px 0 8px; } .parts i { border-radius: 4px; min-width: 2px; }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--soft); }
+  .key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+  .warnflag { margin: 10px 0 0; color: var(--warn); font-weight: 650; }
+  .boxhead { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .seg { display: flex; background: var(--bg); border-radius: 99px; padding: 3px; }
+  .seg button { min-height: 38px; padding: 0 13px; border-radius: 99px; font-size: 14px; color: var(--soft); }
+  .seg button[aria-pressed="true"] { background: var(--line); color: var(--ink); font-weight: 700; }
+  #trend { display: block; width: 100%; height: 230px; margin-top: 12px; }
+  #trend text { fill: var(--soft); font-size: 13px; }
+  #trendRead { min-height: 1.5em; margin: 8px 0 0; font-size: 15px; }
+  .foot { color: var(--soft); font-size: 14px; max-width: 68ch; margin: 22px 4px 0; }
+  .empty { padding: 60px 20px; text-align: center; color: var(--soft); }
+
+  dialog { border: 0; border-radius: 24px; background: var(--panel); color: var(--ink); padding: 22px; width: min(400px, 92vw); }
+  dialog::backdrop { background: #0d080fbb; }
+  dialog label { display: grid; gap: 5px; margin-top: 14px; font-size: 15px; color: var(--soft); }
+  dialog input, dialog select { font-size: 16px; min-height: 44px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+  .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .actions button { min-height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--line); }
+  .actions .primary { background: var(--calm); color: #14232a; font-weight: 700; border: 0; }
+  .actions .danger, #formError { color: var(--bad); }
 </style>
 </head>
 <body>
-<div class="viz-root">
 <div class="wrap">
   <header>
     <h1>airdata</h1>
-    <span class="badge" id="demo" hidden>Demo data</span>
-    <span class="spacer"></span>
-    <button id="prev" aria-label="Previous day">‹</button>
-    <strong id="dateLabel"></strong>
-    <button id="next" aria-label="Next day">›</button>
-    <span class="seg" id="range" role="group" aria-label="Trend range">
-      <button data-days="14">14d</button><button data-days="30" aria-pressed="true">30d</button><button data-days="90">90d</button>
-    </span>
-    <button id="theme" aria-label="Toggle theme">◐</button>
-    <span id="account" hidden>
-      <button id="syncBtn" aria-label="Sync now" title="Sync now">↻</button>
-      <button id="settingsBtn" aria-label="Settings" title="Settings">⚙</button>
+    <span class="gap"></span>
+    <span id="demo" class="soft small" hidden>Beispieldaten</span>
+    <span id="account" hidden style="display:none">
+      <button class="icon" id="syncBtn" aria-label="Jetzt aktualisieren"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4L3 9.500M3 4v5.500h5.500M4 13a8 8 0 0 0 14.500 4L21 14.500M21 20v-5.500h-5.500"/></svg></button>
+      <button class="icon" id="settingsBtn" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.700"/><circle cx="8" cy="17" r="2.700"/></svg></button>
     </span>
   </header>
-
+  <div class="daynav">
+    <button class="icon" id="prev" aria-label="Tag zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <strong id="dateLabel" aria-live="polite"></strong>
+    <button class="icon" id="next" aria-label="Tag vor"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
   <div id="banners"></div>
-  <div id="content"><div class="empty">Loading…</div></div>
+  <div id="blank" class="empty">Lade deine Daten …</div>
+
+  <main id="main" hidden>
+    <div class="top">
+      <section class="stress" aria-labelledby="stressTitle">
+        <h2 id="stressTitle">Stress</h2>
+        <svg id="dial" viewBox="0 0 400 400" role="slider" tabindex="0" aria-label="Stress über den Tag" aria-valuemin="0" aria-valuemax="143"></svg>
+        <div class="split" id="split"></div>
+        <p class="hint" id="hint"></p>
+      </section>
+      <div class="tiles" id="tiles"></div>
+    </div>
+    <div class="more">
+      <section class="box" id="detail"></section>
+      <section class="box">
+        <div class="boxhead">
+          <h2 id="trendTitle"></h2>
+          <div class="seg" id="range" role="group" aria-label="Zeitraum">
+            <button data-days="7">7 T</button><button data-days="30" aria-pressed="true">30 T</button><button data-days="90">90 T</button>
+          </div>
+        </div>
+        <svg id="trend" role="img"></svg>
+        <p id="trendRead" class="soft"></p>
+      </section>
+    </div>
+    <p class="foot">Alle Werte sind Schätzungen aus deinen Google-Health-Daten und ersetzen keine medizinische Messung. Stress wird aus deinem Ruhepuls am Tag berechnet, verglichen mit deinen letzten 14 Tagen. Auch Kaffee, Hitze, ein Infekt oder ein langsamer Spaziergang können ihn anheben. Das Körperalter rechnet Zusammenhänge aus großen Bevölkerungsstudien in Jahre um. Es sagt nichts über deine Lebenserwartung.</p>
+  </main>
 </div>
-<div class="tip" id="tip"></div>
 
 <dialog id="settings">
   <form id="settingsForm" method="dialog">
-    <h3>Settings</h3>
-    <div class="muted" id="who" style="font-size:13px"></div>
-    <label>Age <input name="age" type="number" min="10" max="100" required></label>
-    <label>Sex (for strain coefficients)
-      <select name="sex"><option value="male">Male</option><option value="female">Female</option></select></label>
-    <label>Max heart rate (leave empty to estimate) <input name="maxHeartRate" type="number" min="120" max="230" id="maxHr"></label>
-    <label>Baseline sleep need, hours <input name="sleepNeedHours" type="number" min="5" max="11" step="0.25" required></label>
-    <div id="formError"></div>
+    <h2>Einstellungen</h2>
+    <div class="soft small" id="who"></div>
+    <label>Alter <input name="age" id="age" type="number" min="10" max="100" required></label>
+    <label>Geschlecht (für die Belastung)
+      <select name="sex" id="sex"><option value="male">Männlich</option><option value="female">Weiblich</option></select></label>
+    <label>Maximalpuls (leer lassen zum Schätzen) <input name="maxHeartRate" type="number" min="120" max="230" id="maxHr"></label>
+    <label>Schlafbedarf in Stunden <input name="sleepNeedHours" id="need" type="number" min="5" max="11" step="0.25" required></label>
+    <div id="formError" role="alert"></div>
     <div class="actions">
-      <button type="button" id="cancelSettings">Cancel</button>
-      <button type="submit" class="primary">Save</button>
+      <button type="button" id="cancelSettings">Abbrechen</button>
+      <button type="submit" class="primary">Speichern</button>
     </div>
-    <div class="account">
-      <button type="button" id="signOut">Sign out</button>
-      <button type="button" id="deleteAccount" class="danger">Delete account…</button>
+    <div class="actions" style="justify-content:flex-start;border-top:1px solid var(--line);padding-top:16px">
+      <button type="button" id="signOut">Abmelden</button>
+      <button type="button" id="deleteAccount" class="danger">Konto löschen …</button>
     </div>
   </form>
 </dialog>
-</div>
 
 <script>
+{
 const $ = (s) => document.querySelector(s);
-const css = (v) => getComputedStyle(document.querySelector('.viz-root')).getPropertyValue(v).trim();
-const ZONES = {
-  GREEN: { label: 'Green', icon: '▲', var: '--good' },
-  YELLOW: { label: 'Yellow', icon: '■', var: '--warning' },
-  RED: { label: 'Red', icon: '▼', var: '--critical' },
-  CALIBRATING: { label: 'Calibrating', icon: '…', var: '--text-secondary' },
-  NO_DATA: { label: 'No HRV', icon: '–', var: '--text-secondary' },
-};
-const STAGES = [['DEEP', 'Deep', '--series-1'], ['REM', 'REM', '--series-2'], ['LIGHT', 'Light', '--series-3'],
-  ['AWAKE', 'Awake', '--series-4'], ['ASLEEP', 'Asleep', '--series-3'], ['RESTLESS', 'Restless', '--series-4']];
-let state = { days: [], idx: -1, range: 30, me: null, hosted: false, open: localStorage.getItem('airdata-open') || null };
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const api = (url, opts = {}) => fetch(url, { ...opts, headers: { 'X-Airdata': '1', 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (v, d = 0, u = '') => v == null ? '–' : v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }) + u;
+const hm = (h) => { if (h == null) return '–'; const m = Math.round(h * 60); return `${Math.floor(m / 60)}\u00a0h\u00a0${String(m % 60).padStart(2, '0')}`; };
+const mins = (m) => m < 60 ? `${m} min` : hm(m / 60);
+const dateOf = (d) => new Date(d + 'T12:00:00');
+const day = (d, o) => dateOf(d).toLocaleDateString('de-DE', o);
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const clock = (slot) => `${String(Math.floor(slot / 6) % 24).padStart(2, '0')}:${slot % 6}0`;
+const level = (v) => v == null ? null : v >= 2 ? ['Hoch', 'var(--high)'] : v >= 1 ? ['Mittel', 'var(--medium)'] : ['Ruhig', 'var(--calm)'];
+const ZONE = { GREEN: ['Gut erholt', 'var(--good)'], YELLOW: ['Teilweise erholt', 'var(--warn)'], RED: ['Wenig erholt', 'var(--bad)'],
+  CALIBRATING: ['Lernt noch, braucht 4 Nächte', 'var(--none)'], NO_DATA: ['Noch keine HRV aus der Nacht', 'var(--none)'] };
+const STAGE = { DEEP: ['Tief', '#8f7be6'], REM: ['REM', '#c7b8ff'], LIGHT: ['Leicht', '#7a68a8'], ASLEEP: ['Schlaf', '#7a68a8'], AWAKE: ['Wach', '#f4b469'], RESTLESS: ['Unruhig', '#f4b469'] };
+const state = { days: [], idx: -1, range: 30, me: null, hosted: false, slot: null, open: store.get('airdata-view') || 'stress' };
 
-const hm = (h) => { if (h == null) return '–'; const m = Math.round(h * 60); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
-const f0 = (v, u = '') => v == null ? '–' : `${Math.round(v)}${u}`;
-const f1 = (v, u = '') => v == null ? '–' : `${v.toFixed(1)}${u}`;
-const fmtDate = (d) => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-const short = (d) => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ageColor = (v) => v <= -.5 ? 'var(--calm)' : v < .5 ? 'var(--soft)' : v < 4 ? 'var(--medium)' : 'var(--high)';
+const shiftText = (v) => Math.abs(v) < .5 ? 'wie dein echtes Alter' : `${num(Math.abs(v), 1)} Jahre ${v < 0 ? 'jünger' : 'älter'}`;
+const METRIC = {
+  stress: { name: 'Stress', max: 3, ticks: [0, 1, 2, 3], digits: 1, get: (d) => d.stress && d.stress.average, color: (v) => level(v)[1], text: (v) => `${num(v, 1)} im Tagesschnitt` },
+  recovery: { name: 'Erholung', max: 100, ticks: [0, 33, 67, 100], digits: 0, get: (d) => d.recovery, color: (v) => v >= 67 ? 'var(--good)' : v >= 34 ? 'var(--warn)' : 'var(--bad)', text: (v) => `${v} %` },
+  strain: { name: 'Belastung', max: 21, ticks: [0, 7, 14, 21], digits: 1, get: (d) => d.strain, color: () => 'var(--strain)', text: (v) => `${num(v, 1)} von 21` },
+  body: { name: 'Körperalter', min: -10, max: 10, ticks: [-10, -5, 0, 5, 10], digits: 1, get: (d) => d.bodyAge && d.bodyAge.shift, color: (v) => ageColor(v), text: (v) => shiftText(v) },
+  sleep: { name: 'Schlaf', max: 10, ticks: [0, 4, 8], digits: 0, get: (d) => d.sleepHours, color: () => 'var(--sleep)', text: (v) => hm(v) },
+};
+if (!METRIC[state.open]) state.open = 'stress';
 
+/* ---------- Stress dial: 24 hours round, midnight at the top, one spoke per 10 minutes ---------- */
+const at = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return [200 + r * Math.cos(a), 200 + r * Math.sin(a)].map((n) => n.toFixed(1)); };
+const arc = (a, b, r) => { const [x, y] = at(a, r), [u, v] = at(b, r); return `M${x} ${y}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${u} ${v}`; };
+function dial() {
+  const d = state.days[state.idx], s = d.stress, R = 130;
+  let g = `<circle cx="200" cy="200" r="${R - 8}" fill="none" stroke="var(--line)" stroke-width="2"/>`;
+  g += [[0, '0'], [90, '6'], [180, '12'], [270, '18']].map(([a, t]) => { const [x, y] = at(a, 190); return `<text x="${x}" y="${+y + 5}">${t}</text>`; }).join('');
+  const kinds = s ? s.kinds : '.'.repeat(144);
+  for (let i = 0; i < 144;) { // sleep and activity as arcs on the inner ring
+    const k = kinds[i]; let j = i; while (j < 144 && kinds[j] === k) j++;
+    if (k === 's' || k === 'a') g += `<path d="${arc(i * 2.5 + .4, j * 2.5 - .4, R - 8)}" fill="none" stroke="var(${k === 's' ? '--sleep' : '--strain'})" stroke-width="7"/>`;
+    i = j;
+  }
+  if (s) s.slots.forEach((v, i) => {
+    if (v == null) return;
+    const [x, y] = at(i * 2.5 + 1.25, R), [u, w] = at(i * 2.5 + 1.25, R + 4 + v * 13);
+    g += `<path d="M${x} ${y}L${u} ${w}" stroke="${level(v)[1]}" stroke-width="3.600" stroke-linecap="round" opacity="${state.slot == null || state.slot === i ? 1 : .4}"/>`;
+  });
+  const isToday = d.date === iso(new Date()), sel = state.slot;
+  let big, word, sub;
+  if (sel != null) {
+    const v = s && s.slots[sel], k = kinds[sel];
+    big = v == null ? '–' : num(v, 1);
+    word = v != null ? level(v)[0] : { s: 'Schlaf', a: 'Aktiv', '.': 'Keine Daten' }[k] || '–';
+    sub = `${clock(sel)} Uhr`;
+    const [x, y] = at(sel * 2.5 + 1.25, R - 20); g += `<circle cx="${x}" cy="${y}" r="5" fill="var(--ink)"/>`;
+  } else {
+    const v = s && (isToday ? s.current : s.average);
+    big = v == null ? '–' : num(v, 1); word = v == null ? 'Noch kein Wert' : level(v)[0];
+    sub = v == null ? '' : isToday ? `Stand ${s.currentAt} Uhr` : 'Tagesschnitt';
+  }
+  g += `<text class="big" x="200" y="205">${big}</text><text class="word" x="200" y="246">${word}</text><text x="200" y="269">${sub}</text>`;
+  const el = $('#dial'); el.innerHTML = g;
+  el.setAttribute('aria-valuenow', sel ?? 0); el.setAttribute('aria-valuetext', `${sub}: ${big}, ${word}`);
+  $('#split').innerHTML = s && s.average != null
+    ? [['Ruhig', s.calmMinutes, '--calm'], ['Mittel', s.mediumMinutes, '--medium'], ['Hoch', s.highMinutes, '--high']].map(([n, m, c]) => `<div style="border-color:var(${c})"><b>${mins(m)}</b><span>${n}</span></div>`).join('') : '';
+  $('#hint').textContent = hint(s);
+}
+function hint(s) {
+  if (!s || s.average == null) return 'Für den Stresswert braucht airdata Puls vom Tag und mindestens drei Tage zum Vergleichen. Trag dein Fitbit auch tagsüber.';
+  let best = -1, from = 0;
+  for (let i = 0; i + 6 <= 144; i++) {
+    const w = s.slots.slice(i, i + 6); if (w.some((v) => v == null)) continue;
+    const m = w.reduce((a, b) => a + b, 0) / 6; if (m > best) { best = m; from = i; }
+  }
+  if (best < 0) return 'Tipp auf den Kreis, um eine Uhrzeit anzusehen.';
+  return `Am angespanntesten warst du von ${clock(from)} bis ${clock(from + 6)} Uhr mit ${num(best, 1)}. Tipp auf den Kreis, um eine Uhrzeit anzusehen.`;
+}
+function pick(e) {
+  const b = $('#dial').getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2;
+  if (Math.hypot(x, y) < b.width * .22) state.slot = null;
+  else state.slot = Math.floor(((Math.atan2(x, -y) * 180 / Math.PI + 360) % 360) / 2.5) % 144;
+  dial();
+}
+$('#dial').addEventListener('click', (e) => { pick(e); show('stress'); });
+$('#dial').addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') pick(e); });
+$('#dial').addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { state.slot = null; dial(); } });
+$('#dial').addEventListener('keydown', (e) => {
+  const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+  if (e.key === 'Escape') state.slot = null; else if (step) state.slot = ((state.slot ?? 72) + step + 144) % 144; else return;
+  e.preventDefault(); e.stopPropagation(); dial();
+});
+
+/* ---------- Three scores ---------- */
+function gauge(frac, text, color) {
+  const f = Math.max(0, Math.min(1, frac || 0)), len = 2 * Math.PI * 42 * .75;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke-width="10" stroke-linecap="round" transform="rotate(135 50 50)">
+    <circle cx="50" cy="50" r="42" stroke="var(--line)" stroke-dasharray="${len} 999"/>${f ? `<circle cx="50" cy="50" r="42" stroke="${color}" stroke-dasharray="${len * f} 999"/>` : ''}</g><text x="50" y="51">${text}</text></svg>`;
+}
+function tiles() {
+  const d = state.days[state.idx], z = ZONE[d.recoveryZone] || ZONE.NO_DATA;
+  const t = [
+    ['recovery', gauge(d.recovery / 100, num(d.recovery), z[1]), 'Erholung', d.recovery == null ? z[0] : `${z[0]}, HRV ${num(d.hrvMs, 0, ' ms')}`],
+    ['strain', gauge(d.strain / 21, num(d.strain, 1), 'var(--strain)'), 'Belastung', d.strain == null ? 'Noch kein Puls' : `${num(d.steps)} Schritte`],
+    ['sleep', gauge(d.sleepPerformance / 100, num(d.sleepPerformance), 'var(--sleep)'), 'Schlaf', d.sleepHours == null ? 'Keine Nacht aufgezeichnet' : `${hm(d.sleepHours)} von ${hm(d.sleepNeedHours)}`],
+  ];
+  const b = d.bodyAge, ok = b && b.age != null;
+  const age = `<button class="tile wide" data-k="body" aria-pressed="${state.open === 'body'}"><strong style="color:${ok ? ageColor(b.shift) : 'var(--soft)'}">${ok ? num(b.age, 1) : '–'}</strong><div><b>Körperalter</b><span>${
+    ok ? `${shiftText(b.shift)}${Math.abs(b.shift) < .5 ? '' : ` als deine ${b.actualAge}`}` : b && b.actualAge < 18 ? 'Erst ab 18 Jahren' : `${b ? Math.min(b.days, b.daysNeeded) : 0} von 7 ganzen Tagen gesammelt`}</span></div></button>`;
+  $('#tiles').innerHTML = t.map(([k, s, n, sub]) => `<button class="tile" data-k="${k}" aria-pressed="${state.open === k}">${s}<div><b>${n}</b><span>${sub}</span></div></button>`).join('') + age;
+}
+$('#tiles').addEventListener('click', (e) => { const b = e.target.closest('.tile'); if (b) show(state.open === b.dataset.k ? 'stress' : b.dataset.k); });
+function show(k) { if (state.open === k) return; state.open = k; store.set('airdata-view', k); tiles(); detail(); trend(); }
+
+/* ---------- Detail of the chosen score ---------- */
+const rows = (list) => `<dl>${list.map(([a, b, c]) => `<div><dt>${a}</dt><dd>${b}${c ? ` <small>${c}</small>` : ''}</dd></div>`).join('')}</dl>`;
+const parts = (list) => { const l = list.filter((p) => p[1] > 0); return l.length ? `<div class="parts">${l.map((p) => `<i style="flex:${p[1]};background:${p[2]}"></i>`).join('')}</div><div class="key">${l.map((p) => `<span><i style="background:${p[2]}"></i>${p[0]} ${mins(p[1])}</span>`).join('')}</div>` : ''; };
+function detail() {
+  const d = state.days[state.idx], s = d.stress, k = state.open;
+  const FLAG = { 'Respiratory rate elevated': 'Atemfrequenz erhöht', 'Skin temperature elevated': 'Hauttemperatur erhöht' };
+  const body = {
+    stress: () => rows([['Tagesschnitt', num(s && s.average, 1), 'von 3'], ['Ruhepuls', num(d.restingHr), `sonst ${num(d.restingHrBaseline)}`], ['HRV letzte Nacht', num(d.hrvMs, 0, ' ms'), `sonst ${num(d.hrvBaselineMs, 0, ' ms')}`]])
+      + parts([['Schlaf', s ? s.kinds.split('s').length * 10 - 10 : 0, 'var(--sleep)'], ['Aktiv', s ? s.kinds.split('a').length * 10 - 10 : 0, 'var(--strain)']])
+      + '<p class="small soft" style="margin:12px 0 0">Schlaf, Training und die halbe Stunde danach zählen nicht als Stress.</p>',
+    body: () => {
+      const b = d.bodyAge;
+      if (!b || b.age == null) return '<p class="soft">Dafür brauche ich mindestens 7 ganze Tage, an denen du dein Fitbit trägst, mit Ruhepuls und Schritten oder Schlaf.</p>';
+      const P = { restingHr: ['Ruhepuls', (v) => num(v)], steps: ['Schritte am Tag', (v) => num(v)], exercise: ['Training pro Woche', (v) => `${num(v / 7.5 * 150)} min`], sleep: ['Schlaf pro Nacht', (v) => hm(v)] };
+      return `<div class="ages">${b.parts.map((p) => { const w = Math.min(50, Math.abs(p.years) / 5 * 50); return `<div><span>${P[p.key][0]} <b>${P[p.key][1](p.value)}</b></span><em>${p.years > 0 ? '+' : p.years < 0 ? '−' : ''}${num(Math.abs(p.years), 1)} J.</em><i><u style="width:${w}%;${p.years < 0 ? 'right' : 'left'}:50%;background:${ageColor(p.years < 0 ? -1 : p.years ? 1 : 0)}"></u></i></div>`; }).join('')}</div>
+        <p class="small soft" style="margin:14px 0 0">Links macht dich jünger, rechts älter. Gerechnet mit deinem Alter ${b.actualAge} und ${b.days} ganzen Tagen. Stimmt das Alter nicht, ändere es in den Einstellungen.</p>`;
+    },
+    recovery: () => rows([['HRV', num(d.hrvMs, 0, ' ms'), `sonst ${num(d.hrvBaselineMs, 0, ' ms')}`], ['Ruhepuls', num(d.restingHr), `sonst ${num(d.restingHrBaseline)}`], ['Atemzüge pro Minute', num(d.respiratoryRate, 1), `sonst ${num(d.respiratoryRateBaseline, 1)}`],
+      ['Hauttemperatur', d.skinTempDeviationC == null ? '–' : (d.skinTempDeviationC > 0 ? '+' : '') + num(d.skinTempDeviationC, 1, ' °C')], ['Sauerstoff', num(d.spo2, 0, ' %')]]) + (d.flags || []).map((f) => `<p class="warnflag">${esc(FLAG[f] || f)}</p>`).join(''),
+    strain: () => rows([['Höchster Puls', num(d.maxHr)], ['Schritte', num(d.steps)], ...(d.workouts || []).map((w) => [`${esc(w.name)}, ${esc(w.start)} Uhr`, num(w.strain, 1), `${w.minutes} min`])])
+      + parts(d.zoneMinutes.map((m, i) => [`Zone ${i + 1}`, m, ['#6d4a55', '#a05f5c', '#d47a62', '#ff8f6b', '#ffc2a6'][i]])),
+    sleep: () => rows([['Geschlafen', hm(d.sleepHours), `Bedarf ${hm(d.sleepNeedHours)}`], ['Im Bett', d.bedtime ? `${esc(d.bedtime)} bis ${esc(d.wakeTime)}` : '–'], ['Davon geschlafen', num(d.sleepEfficiency, 0, ' %')], ...(d.napMinutes ? [['Nickerchen', mins(d.napMinutes)]] : [])])
+      + parts(Object.keys(STAGE).map((q) => [STAGE[q][0], (d.sleepStages || {})[q] || 0, STAGE[q][1]])),
+  }[k]();
+  $('#detail').innerHTML = `<h2>${METRIC[k].name} im Detail</h2>${body}`;
+}
+
+/* ---------- Trend ---------- */
+function trend(hit) {
+  const m = METRIC[state.open], el = $('#trend'), W = el.clientWidth || 340, H = 230, L = 30, B = 24;
+  const list = state.days.slice(-state.range), n = list.length, bw = (W - L) / n, lo = m.min || 0, y = (v) => 8 + (H - B - 8) * (1 - (Math.max(lo, Math.min(v, m.max)) - lo) / (m.max - lo));
+  let g = m.ticks.map((t) => `<path d="M${L} ${y(t)}H${W}" stroke="var(--line)"/><text x="${L - 7}" y="${y(t) + 4}" text-anchor="end">${t}</text>`).join('');
+  const off = state.days.length - n, w = Math.max(2, Math.min(22, bw * .68)), every = Math.ceil(n / Math.max(2, Math.floor((W - L) / 70)));
+  list.forEach((d, i) => {
+    const v = m.get(d), x = L + bw * (i + .5);
+    if (v != null) g += `<rect x="${x - w / 2}" y="${v < 0 ? y(0) : Math.min(y(v), y(0) - 3)}" width="${w}" height="${Math.max(3, Math.abs(y(0) - y(v)))}" rx="${Math.min(5, w / 2)}" fill="${m.color(v)}" opacity="${(hit ?? state.idx) === i + off ? 1 : .5}"/>`;
+    if ((n - 1 - i) % every === 0) g += `<text x="${Math.min(x, W - 18)}" y="${H - 4}" text-anchor="middle">${day(d.date, { day: 'numeric', month: 'numeric' })}</text>`;
+  });
+  el.setAttribute('viewBox', `0 0 ${W} ${H}`); el.innerHTML = g;
+  el.setAttribute('aria-label', `${m.name}, letzte ${n} Tage`);
+  $('#trendTitle').textContent = `${m.name} im Verlauf`;
+  const d = state.days[hit ?? state.idx], v = m.get(d);
+  $('#trendRead').textContent = `${day(d.date, { weekday: 'short', day: 'numeric', month: 'short' })}: ${v == null ? 'kein Wert' : m.text(v)}`;
+}
+const barAt = (e) => { const b = $('#trend').getBoundingClientRect(), n = Math.min(state.range, state.days.length); return state.days.length - n + Math.max(0, Math.min(n - 1, Math.floor((e.clientX - b.left - 30) / (b.width - 30) * n))); };
+$('#trend').addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') trend(barAt(e)); });
+$('#trend').addEventListener('pointerleave', () => trend());
+$('#trend').addEventListener('click', (e) => go(barAt(e)));
+const ro = new ResizeObserver(() => { if (state.days.length) trend(); }); ro.observe($('#trend'));
+
+function render() {
+  const any = state.days.length > 0;
+  $('#main').hidden = !any; $('#blank').hidden = any;
+  if (!any) { $('#blank').textContent = 'Noch keine Daten. Sie erscheinen hier, sobald der erste Import fertig ist.'; $('#prev').disabled = $('#next').disabled = true; return; }
+  const d = state.days[state.idx], today = new Date(), yest = new Date(); yest.setDate(today.getDate() - 1);
+  const pre = d.date === iso(today) ? 'Heute, ' : d.date === iso(yest) ? 'Gestern, ' : '';
+  $('#dateLabel').textContent = pre + day(d.date, pre ? { day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric', month: 'long' });
+  $('#prev').disabled = state.idx === 0; $('#next').disabled = state.idx === state.days.length - 1;
+  dial(); tiles(); detail(); trend();
+}
+function go(i) { if (i < 0 || i >= state.days.length) return; state.idx = i; state.slot = null; render(); }
+$('#prev').onclick = () => go(state.idx - 1);
+$('#next').onclick = () => go(state.idx + 1);
+document.addEventListener('keydown', (e) => { if ($('#settings').open || /INPUT|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft') go(state.idx - 1); if (e.key === 'ArrowRight') go(state.idx + 1); });
+$('#range').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#range button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  state.range = +b.dataset.days; trend();
+});
+
+/* ---------- Loading, account and settings ---------- */
 let pollTimer = null;
 async function loadMe() {
   const r = await fetch('/api/me');
-  if (r.status === 404) return; // local CLI dashboard: no accounts
+  if (r.status === 404) return; // local dashboard: no accounts
   if (r.status === 401) { location.href = '/'; return; }
   if (!r.ok) return;
-  state.hosted = true;
-  state.me = await r.json();
-  $('#account').hidden = false;
-  renderBanners();
+  state.hosted = true; state.me = await r.json();
+  $('#account').hidden = false; $('#account').style.display = 'flex';
+  banners();
 }
-
-function renderBanners() {
-  const me = state.me, b = [];
-  if (!me) return;
-  if (me.needsReauth) b.push(`Google access expired, so syncing has stopped. <a href="/auth/login?tz=${encodeURIComponent(TZ)}">Sign in again</a>`);
+function banners() {
+  const me = state.me; if (!me) return;
+  let b = '';
+  if (me.needsReauth) b = `Der Google-Zugriff ist abgelaufen. <a href="/auth/login?tz=${encodeURIComponent(TZ)}">Neu anmelden</a>`;
   else if (me.syncing) {
-    const p = me.syncProgress, total = p && p.total, done = p ? p.done : 0;
-    const big = total > 5;
-    const pct = total ? Math.round(done / total * 100) : 0;
-    b.push(`${big ? `Importing your history from Google Health: ${done} of ${total} days` : 'Syncing…'}`
-      + (big ? `<div class="thinbar" style="margin-top:8px"><div style="flex:${Math.max(done, 0.01)};background:var(--series-1)"></div><div style="flex:${Math.max(total - done, 0.01)};background:var(--track)"></div></div>`
-             + `<div class="muted" style="margin-top:6px">${pct}% · keep this page open until it finishes. Days appear as they arrive.</div>` : ''));
-  }
-  else if (me.lastSyncError) b.push(esc(me.lastSyncError));
-  $('#banners').innerHTML = b.map((x) => `<div class="banner">${x}</div>`).join('');
+    const p = me.syncProgress;
+    b = p && p.total > 5 ? `Import läuft: ${p.done} von ${p.total} Tagen. Lass die Seite offen.<div class="bar"><i style="width:${p.done / p.total * 100}%"></i></div>` : 'Aktualisiere …';
+  } else if (me.lastSyncError) b = `Letzte Aktualisierung hat nicht geklappt: ${esc(me.lastSyncError)}`;
+  $('#banners').innerHTML = b ? `<div class="banner">${b}</div>` : '';
   clearTimeout(pollTimer);
-  if (me.syncing) pollTimer = setTimeout(async () => {
-    const before = state.me.syncProgress?.done;
-    await loadMe();
-    if (!state.me.syncing || state.me.syncProgress?.done !== before) load(); // show days as they land
-  }, 4000);
+  if (me.syncing) pollTimer = setTimeout(async () => { await loadMe(); load(); }, 5000);
 }
-
 async function load() {
-  const r = await fetch(`/api/metrics?days=${state.range}&tz=${encodeURIComponent(TZ)}`);
+  const r = await fetch(`/api/metrics?days=90&tz=${encodeURIComponent(TZ)}`);
   if (r.status === 401) { location.href = '/'; return; }
-  if (!r.ok) { $('#content').innerHTML = `<div class="empty">${esc(await r.text())}</div>`; return; }
-  const body = await r.json();
+  if (!r.ok) { if (!state.days.length) $('#blank').textContent = 'Die Daten konnten nicht geladen werden. Versuch es gleich nochmal.'; return; }
+  const body = await r.json(), last = state.idx === state.days.length - 1, keep = state.days[state.idx] && state.days[state.idx].date;
   $('#demo').hidden = !body.demo;
-  const keep = state.idx >= 0 && state.days[state.idx] ? state.days[state.idx].date : null;
   state.days = body.days;
-  state.idx = keep ? Math.max(0, state.days.findIndex((d) => d.date === keep)) : state.days.length - 1;
-  if (keep && state.days[state.idx]?.date !== keep) state.idx = state.days.length - 1;
+  const i = last ? -1 : state.days.findIndex((d) => d.date === keep);
+  state.idx = i >= 0 ? i : state.days.length - 1;
   render();
-  if (state.hosted) renderBanners();
 }
-
-// ---- rings: one score each, fraction 0..1 of the circle; tap to open its details below.
-const RING_R = 52, RING_C = 2 * Math.PI * RING_R;
-function ring(key, label, frac, value, unit, color, sub) {
-  const f = frac == null ? 0 : Math.max(0, Math.min(1, frac));
-  const pressed = state.open === key;
-  return `<button class="ring" data-ring="${key}" aria-expanded="${pressed}" aria-controls="detail" aria-label="${label} ${value}${unit}. ${sub}. Show details">
-    <svg viewBox="0 0 128 128" aria-hidden="true">
-      <circle cx="64" cy="64" r="${RING_R}" fill="none" stroke="var(--border)" stroke-width="11"/>
-      ${f > 0 ? `<circle class="arc" cx="64" cy="64" r="${RING_R}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round"
-        transform="rotate(-90 64 64)" stroke-dasharray="${RING_C}" stroke-dashoffset="${RING_C * (1 - f)}" style="--empty:${RING_C}"/>` : ''}
-      <text x="64" y="64" text-anchor="middle" dominant-baseline="central" class="ring-value">${value}<tspan class="ring-unit" dx="1">${unit}</tspan></text>
-    </svg>
-    <span class="ring-label">${label}</span>
-    <span class="ring-sub">${sub}</span>
-  </button>`;
-}
-
-function wireRings() {
-  document.querySelectorAll('.ring').forEach((b) => b.onclick = () => {
-    state.open = state.open === b.dataset.ring ? null : b.dataset.ring;
-    localStorage.setItem('airdata-open', state.open || '');
-    render();
-  });
-}
-
-function render() {
-  if (!state.days.length) {
-    $('#content').innerHTML = state.hosted
-      ? '<div class="empty">No data yet. Your history appears here as soon as the first sync finishes.</div>'
-      : '<div class="empty">No data yet. Run <code>airdata sync</code>, then reload.</div>';
-    return;
-  }
-  const d = state.days[state.idx];
-  $('#dateLabel').textContent = fmtDate(d.date);
-  $('#prev').disabled = state.idx === 0;
-  $('#next').disabled = state.idx === state.days.length - 1;
-  const z = ZONES[d.recoveryZone] || ZONES.NO_DATA;
-  const zc = css(z.var);
-  const stageTotal = Object.values(d.sleepStages || {}).reduce((a, b) => a + b, 0);
-  const stageBlocks = STAGES.filter(([k]) => d.sleepStages?.[k]).map(([k, name, v]) => {
-    const min = d.sleepStages[k], pct = min / stageTotal * 100;
-    return `<div style="flex:${min};background:var(${v})" title="${name} ${hm(min / 60)}">${pct >= 9 ? `${Math.round(pct)}%` : ''}</div>`;
-  }).join('');
-  const zoneTotal = d.zoneMinutes.reduce((a, b) => a + b, 0);
-  const zoneBar = d.zoneMinutes.map((m, i) => m ? `<div style="flex:${m};background:var(--seq-${i + 1})" title="Zone ${i + 1}: ${m} min"></div>` : '').join('');
-
-  const open = state.open;
-  const details = {
-    recovery: `
-      <div class="detail-head"><span class="status"><span class="dot" style="background:${zc}"></span>${z.icon} ${z.label}</span><span class="muted">vs. your last 30 days</span></div>
-      <div class="rows">
-        <div class="row"><span class="muted">HRV</span><span>${f0(d.hrvMs, ' ms')} <span class="muted">/ ${f0(d.hrvBaselineMs, ' ms')} avg</span></span></div>
-        <div class="row"><span class="muted">Resting HR</span><span>${f0(d.restingHr, ' bpm')} <span class="muted">/ ${f0(d.restingHrBaseline, ' bpm')} avg</span></span></div>
-        <div class="row"><span class="muted">Respiratory rate</span><span>${f1(d.respiratoryRate, ' /min')} <span class="muted">/ ${f1(d.respiratoryRateBaseline)} avg</span></span></div>
-        <div class="row"><span class="muted">Skin temp</span><span>${d.skinTempDeviationC == null ? '–' : (d.skinTempDeviationC > 0 ? '+' : '') + d.skinTempDeviationC.toFixed(1) + ' °C'}</span></div>
-        <div class="row"><span class="muted">SpO₂</span><span>${f0(d.spo2, '%')}</span></div>
-      </div>
-      ${(d.flags || []).map((f) => `<div class="flag">⚠ ${esc(f)}</div>`).join('')}`,
-    strain: `
-      <div class="rows">
-        <div class="row"><span class="muted">Peak HR</span><span>${f0(d.maxHr, ' bpm')}</span></div>
-        <div class="row"><span class="muted">Steps</span><span>${d.steps == null ? '–' : d.steps.toLocaleString()}</span></div>
-        <div class="row"><span class="muted">HR coverage</span><span>${Math.round(d.heartRateMinutes / 14.4)}% of day</span></div>
-      </div>
-      <div class="label" style="margin-top:12px">Heart-rate zones · ${zoneTotal} min</div>
-      <div class="thinbar">${zoneBar || '<div style="flex:1;background:var(--track)"></div>'}</div>
-      <div class="legend">${d.zoneMinutes.map((m, i) => `<span><i style="background:var(--seq-${i + 1})"></i>Z${i + 1} ${m}m</span>`).join('')}</div>
-      ${(d.workouts || []).length ? `<div class="label" style="margin-top:14px">Workouts</div>` : ''}
-      <div class="workouts">${(d.workouts || []).map((w) => `<div class="row"><span>${esc(w.start)} ${esc(w.name)} · ${w.minutes} min${w.avgHr ? ' · avg ' + w.avgHr : ''}${w.peakHr ? ' · peak ' + w.peakHr : ''}</span><span>strain ${w.strain.toFixed(1)}</span></div>`).join('')}</div>`,
-    sleep: `
-      <div class="rows">
-        <div class="row"><span class="muted">Slept</span><span>${hm(d.sleepHours)} <span class="muted">/ ${hm(d.sleepNeedHours)} needed</span></span></div>
-        <div class="row"><span class="muted">In bed</span><span>${d.bedtime ? `${d.bedtime} – ${d.wakeTime}` : '–'}</span></div>
-        <div class="row"><span class="muted">Efficiency</span><span>${f0(d.sleepEfficiency, '%')}</span></div>
-        ${d.napMinutes ? `<div class="row"><span class="muted">Naps</span><span>${d.napMinutes} min</span></div>` : ''}
-      </div>
-      ${stageTotal ? `<div class="tallbar">${stageBlocks}</div>
-      <div class="legend">${STAGES.filter(([k]) => d.sleepStages[k]).map(([k, n, v]) => `<span><i style="background:var(${v})"></i>${n} ${hm(d.sleepStages[k] / 60)}</span>`).join('')}</div>` : ''}`,
-  };
-
-  $('#content').innerHTML = `
-  <div class="rings" role="group" aria-label="Today's scores">
-    ${ring('recovery', 'Recovery', d.recovery == null ? null : d.recovery / 100, d.recovery == null ? '–' : d.recovery, d.recovery == null ? '' : '%', zc,
-      `${z.icon} ${z.label}`)}
-    ${ring('strain', 'Strain', d.strain == null ? null : d.strain / 21, f1(d.strain), '', 'var(--series-1)', 'of 21')}
-    ${ring('sleep', 'Sleep', d.sleepPerformance == null ? null : d.sleepPerformance / 100, d.sleepPerformance == null ? '–' : d.sleepPerformance,
-      d.sleepPerformance == null ? '' : '%', 'var(--series-7)', d.sleepHours == null ? 'no data' : `${hm(d.sleepHours)} slept`)}
-  </div>
-  <div class="card detail" id="detail" ${open ? '' : 'hidden'}>
-    ${open ? `<div class="detail-title">${{ recovery: 'Recovery', strain: 'Strain', sleep: 'Sleep' }[open]}</div>${details[open]}` : ''}
-  </div>
-
-  <h2>Trends · last ${state.days.length} days</h2>
-  <div class="stack">
-    <div class="card chart" id="cRecovery"><h3>Recovery %</h3></div>
-    <div class="card chart" id="cStrain"><h3>Strain (0–21)</h3></div>
-    <div class="card chart" id="cSleep"><h3>Sleep hours</h3></div>
-  </div>
-
-  <h2>Table</h2>
-  <div class="card" style="overflow-x:auto">
-    <table>
-      <thead><tr><th>Date</th><th>Recovery</th><th>HRV ms</th><th>RHR</th><th>Strain</th><th>Sleep</th><th>Need</th><th>Perf</th><th>Steps</th></tr></thead>
-      <tbody>${state.days.slice().reverse().map((x) => `<tr><td>${short(x.date)}</td>
-        <td>${x.recovery == null ? '–' : x.recovery + '% ' + (ZONES[x.recoveryZone]?.label || '')}</td><td>${f0(x.hrvMs)}</td>
-        <td>${f0(x.restingHr)}</td><td>${f1(x.strain)}</td><td>${hm(x.sleepHours)}</td><td>${hm(x.sleepNeedHours)}</td>
-        <td>${f0(x.sleepPerformance, '%')}</td><td>${x.steps == null ? '–' : x.steps.toLocaleString()}</td></tr>`).join('')}</tbody>
-    </table>
-  </div>
-  <p class="note">Recovery, strain and sleep need are estimates computed by airdata from Google Health data (HRV, resting heart rate,
-  heart rate, sleep). They follow the same ideas as Whoop but are not Whoop's formulas.</p>`;
-
-  wireRings();
-  barChart('#cRecovery', state.days.map((x) => x.recovery), {
-    max: 100, ticks: [0, 33, 67, 100],
-    color: (i) => css((ZONES[state.days[i].recoveryZone] || ZONES.NO_DATA).var),
-    tip: (i) => { const x = state.days[i], zz = ZONES[x.recoveryZone]; return `<b>${short(x.date)}</b><br>${x.recovery == null ? zz.label : `${zz.icon} ${x.recovery}% ${zz.label}`}<br>HRV ${f0(x.hrvMs, ' ms')} · RHR ${f0(x.restingHr, ' bpm')}`; },
-    legend: [['--good', '▲ Green 67–100'], ['--warning', '■ Yellow 34–66'], ['--critical', '▼ Red 0–33']],
-  });
-  lineChart('#cStrain', state.days.map((x) => x.strain), {
-    max: 21, ticks: [0, 7, 14, 21],
-    tip: (i) => { const x = state.days[i]; return `<b>${short(x.date)}</b><br>Strain ${f1(x.strain)}${x.workouts.length ? '<br>' + x.workouts.map((w) => esc(w.name) + ' ' + w.strain.toFixed(1)).join(', ') : ''}`; },
-  });
-  barChart('#cSleep', state.days.map((x) => x.sleepHours), {
-    max: Math.max(10, ...state.days.map((x) => Math.max(x.sleepHours || 0, x.sleepNeedHours || 0))), ticks: [0, 4, 8],
-    color: () => css('--series-7'), overlay: state.days.map((x) => x.sleepNeedHours),
-    tip: (i) => { const x = state.days[i]; return `<b>${short(x.date)}</b><br>Slept ${hm(x.sleepHours)}<br>Needed ${hm(x.sleepNeedHours)} · ${f0(x.sleepPerformance, '%')}`; },
-    legend: [['--series-7', 'Hours slept'], ['line', 'Sleep need']],
-  });
-}
-
-// ---- charts: one y-axis each, thin marks, rounded data ends at the baseline, hover tooltips.
-let W = 1000; const H = 180, PAD = { l: 34, r: 8, t: 8, b: 22 };
-function frame(el, n, max, ticks) {
-  W = Math.max(320, $(el).clientWidth - 32);
-  const iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
-  const x = (i) => PAD.l + (i + 0.5) * iw / n, y = (v) => PAD.t + ih - (v / max) * ih;
-  let g = ticks.map((t) => `<line class="gridline" x1="${PAD.l}" x2="${W - PAD.r}" y1="${y(t)}" y2="${y(t)}"/><text class="tick" x="${PAD.l - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`).join('');
-  const every = Math.ceil(n / 8);
-  for (let i = 0; i < n; i += every) g += `<text class="tick" x="${x(i)}" y="${H - 4}" text-anchor="middle">${short(state.days[i].date)}</text>`;
-  return { iw, ih, x, y, g, bw: iw / n };
-}
-function finish(el, svg, n, f, opts) {
-  const host = $(el);
-  host.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${host.querySelector('h3').textContent} chart">${svg}<g class="hits">${
-    Array.from({ length: n }, (_, i) => `<rect data-i="${i}" x="${PAD.l + i * f.bw}" y="0" width="${f.bw}" height="${H - PAD.b}" fill="transparent"/>`).join('')}</g></svg>`);
-  if (opts.legend) host.insertAdjacentHTML('beforeend', `<div class="legend">${opts.legend.map(([v, l]) => v === 'line'
-    ? `<span><i style="height:2px;width:14px;border-radius:0;background:var(--text-secondary);vertical-align:3px"></i>${l}</span>`
-    : `<span><i style="background:var(${v})"></i>${l}</span>`).join('')}</div>`);
-  const tip = $('#tip'), s = host.querySelector('svg');
-  s.querySelectorAll('.hits rect').forEach((r) => {
-    r.addEventListener('mousemove', (e) => { tip.innerHTML = opts.tip(+r.dataset.i); tip.style.display = 'block';
-      tip.style.left = Math.min(e.pageX + 14, innerWidth - tip.offsetWidth - 10) + 'px'; tip.style.top = (e.pageY - 10 - tip.offsetHeight) + 'px';
-      s.querySelectorAll('[data-m]').forEach((m) => m.style.opacity = +m.dataset.m === +r.dataset.i ? 1 : 0.55); });
-    r.addEventListener('mouseleave', () => { tip.style.display = 'none'; s.querySelectorAll('[data-m]').forEach((m) => m.style.opacity = 1); });
-    r.addEventListener('click', () => { state.idx = +r.dataset.i; tip.style.display = 'none'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-    r.style.cursor = 'pointer';
-  });
-}
-function barChart(el, vals, opts) {
-  const n = vals.length, f = frame(el, n, opts.max, opts.ticks);
-  const bw = Math.max(2, Math.min(24, f.bw - 2));
-  let svg = f.g;
-  vals.forEach((v, i) => {
-    if (v == null) return;
-    const top = f.y(Math.min(v, opts.max)), h = f.y(0) - top, r = Math.min(4, bw / 2, h);
-    const x0 = f.x(i) - bw / 2;
-    svg += `<path data-m="${i}" fill="${opts.color(i)}" d="M${x0},${f.y(0)}V${top + r}Q${x0},${top} ${x0 + r},${top}H${x0 + bw - r}Q${x0 + bw},${top} ${x0 + bw},${top + r}V${f.y(0)}Z"${i === state.idx ? ` stroke="${css('--text-primary')}" stroke-width="1.5"` : ''}/>`;
-  });
-  if (opts.overlay) {
-    const pts = opts.overlay.map((v, i) => v == null ? null : `${f.x(i)},${f.y(v)}`).filter(Boolean);
-    svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="${css('--text-secondary')}" stroke-width="2" stroke-dasharray="5 4"/>`;
-  }
-  finish(el, svg, n, f, opts);
-}
-function lineChart(el, vals, opts) {
-  const n = vals.length, f = frame(el, n, opts.max, opts.ticks), c = css('--series-1'), surf = css('--surface-1');
-  let svg = f.g, d = '', pen = false;
-  vals.forEach((v, i) => { if (v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${f.x(i)},${f.y(v)}`; pen = true; });
-  svg += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;
-  vals.forEach((v, i) => { if (v != null) svg += `<circle data-m="${i}" cx="${f.x(i)}" cy="${f.y(v)}" r="${i === state.idx ? 5 : 3.5}" fill="${c}" stroke="${surf}" stroke-width="2"/>`; });
-  finish(el, svg, n, f, opts);
-}
-
-$('#prev').onclick = () => { if (state.idx > 0) { state.idx--; render(); } };
-$('#next').onclick = () => { if (state.idx < state.days.length - 1) { state.idx++; render(); } };
-document.querySelectorAll('#range button').forEach((b) => b.onclick = () => {
-  document.querySelectorAll('#range button').forEach((x) => x.setAttribute('aria-pressed', x === b));
-  state.range = +b.dataset.days; state.idx = -1; load();
-});
-$('#theme').onclick = () => {
-  const root = document.documentElement, dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  root.dataset.theme = dark ? 'light' : 'dark'; localStorage.setItem('airdata-theme', root.dataset.theme); render();
-};
-if (localStorage.getItem('airdata-theme')) document.documentElement.dataset.theme = localStorage.getItem('airdata-theme');
-document.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') $('#prev').click(); if (e.key === 'ArrowRight') $('#next').click(); });
-// ---- account (hosted app only)
 $('#syncBtn').onclick = async () => { await api('/api/sync', { method: 'POST' }); await loadMe(); };
 $('#settingsBtn').onclick = () => {
   const f = $('#settingsForm'), p = state.me.profile;
-  $('#who').textContent = `Signed in as ${state.me.email}`;
-  f.age.value = p.age; f.sex.value = p.sex; f.sleepNeedHours.value = p.sleepNeedHours;
-  f.maxHeartRate.value = p.maxHeartRate || '';
-  $('#maxHr').placeholder = `Estimated ${state.me.estimatedMaxHeartRate} from age`;
-  $('#formError').textContent = '';
-  $('#settings').showModal();
+  $('#who').textContent = `Angemeldet als ${state.me.email}`;
+  f.age.value = p.age; f.sex.value = p.sex; f.sleepNeedHours.value = p.sleepNeedHours; f.maxHeartRate.value = p.maxHeartRate || '';
+  $('#maxHr').placeholder = `Geschätzt: ${state.me.estimatedMaxHeartRate}`;
+  $('#formError').textContent = ''; $('#settings').showModal();
 };
 $('#cancelSettings').onclick = () => $('#settings').close();
 $('#settingsForm').onsubmit = async (e) => {
-  e.preventDefault();
-  const f = e.target;
-  const r = await api('/api/profile', { method: 'PUT', body: JSON.stringify({
-    age: +f.age.value, sex: f.sex.value, maxHeartRate: f.maxHeartRate.value ? +f.maxHeartRate.value : 0, sleepNeedHours: +f.sleepNeedHours.value }) });
-  if (!r.ok) { $('#formError').textContent = await r.text(); return; }
-  state.me = await r.json();
-  $('#settings').close();
-  load();
+  e.preventDefault(); const f = e.target;
+  const r = await api('/api/profile', { method: 'PUT', body: JSON.stringify({ age: +f.age.value, sex: f.sex.value, maxHeartRate: +f.maxHeartRate.value || 0, sleepNeedHours: +f.sleepNeedHours.value }) });
+  if (!r.ok) { $('#formError').textContent = 'Das konnte nicht gespeichert werden. Prüf die Werte.'; return; }
+  state.me = await r.json(); $('#settings').close(); load();
 };
-$('#signOut').onclick = () => {
-  const form = document.createElement('form');
-  form.method = 'POST'; form.action = '/auth/logout';
-  document.body.appendChild(form); form.submit();
-};
+$('#signOut').onclick = () => { const f = document.createElement('form'); f.method = 'POST'; f.action = '/auth/logout'; document.body.appendChild(f); f.submit(); };
 $('#deleteAccount').onclick = async () => {
-  if (!confirm('Delete your airdata account? This erases all your synced data and revokes access to your Google account. It cannot be undone.')) return;
+  if (!confirm('Konto bei airdata löschen? Alle gespeicherten Daten werden entfernt und der Google-Zugriff wird beendet. Das lässt sich nicht rückgängig machen.')) return;
   const r = await api('/api/account', { method: 'DELETE' });
-  if (r.ok) location.href = '/'; else alert('Could not delete the account. Try again.');
+  if (r.ok) location.href = '/'; else alert('Das Konto konnte nicht gelöscht werden. Versuch es nochmal.');
 };
-
 loadMe().then(load);
 setInterval(() => { load(); if (state.hosted) loadMe(); }, 5 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); if (state.hosted) loadMe(); } });
+}
 </script>
 </body>
 </html>

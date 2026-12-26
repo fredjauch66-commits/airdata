@@ -47,10 +47,15 @@ final class DemoData {
             stages.put("AWAKE", awake);
             day.sleep.add(new SleepSession(bed, bed.plusMinutes(asleep + awake), true, false, asleep + awake, asleep, awake, 12, stages));
 
+            int wake = Math.max(0, (int) java.time.Duration.between(d.atStartOfDay(), bed.plusMinutes(asleep + awake)).toMinutes());
+            double drift = 0;
+            int peak = 9 * 60 + r.nextInt(8 * 60), peakLen = 40 + r.nextInt(80);
+            double peakSize = 6 + 14 * r.nextDouble();
             for (int m = 0; m < 1440; m++) {
-                boolean sleeping = m < bed.plusMinutes(asleep + awake).getHour() * 60;
-                int base = sleeping ? 52 : 70 + (m > 1380 ? -8 : 0);
-                day.hrByMinute[m] = base + (int) Math.round(4 * r.nextGaussian());
+                drift = 0.985 * drift + 0.9 * r.nextGaussian();
+                double hump = peakSize * Math.exp(-Math.pow((m - peak) / (double) peakLen, 2));
+                double awakeHr = 69 + 4 * Math.sin((m - 420) / 1440.0 * 2 * Math.PI) + drift + hump;
+                day.hrByMinute[m] = (int) Math.round((m < wake ? 52 : awakeHr) + 2 * r.nextGaussian());
             }
             if (hard || r.nextDouble() < 0.3) {
                 int start = 17 * 60 + r.nextInt(90), len = 30 + r.nextInt(50);
@@ -59,6 +64,10 @@ final class DemoData {
                 LocalDateTime s = d.atStartOfDay().plusMinutes(start);
                 day.workouts.add(new Workout(s, s.plusMinutes(len), hard ? "RUNNING" : "WALKING", hard ? "Run" : "Walk",
                         target, hard ? 9.0 * len : 4.5 * len, hard ? len * 170.0 : len * 90.0, (double) len));
+            }
+            if (i == 0) { // today is still running
+                for (int m = java.time.LocalTime.now().toSecondOfDay() / 60; m < 1440; m++) day.hrByMinute[m] = 0;
+                day.workouts.removeIf(w -> w.end().isAfter(LocalDateTime.now()));
             }
             store.save(day);
         }

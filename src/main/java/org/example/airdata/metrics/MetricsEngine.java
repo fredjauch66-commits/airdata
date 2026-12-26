@@ -47,10 +47,11 @@ public final class MetricsEngine {
 
     public List<DayMetrics> compute(NavigableMap<LocalDate, DayRecord> days) {
         List<DayMetrics> out = new ArrayList<>();
+        Stress stress = new Stress(days, profile.effectiveMaxHeartRate());
         Map<LocalDate, Double> strainByDay = new LinkedHashMap<>();
         Map<LocalDate, Double> sleepByDay = new LinkedHashMap<>();
         for (DayRecord day : days.values()) {
-            DayMetrics m = computeDay(day, days, strainByDay, sleepByDay);
+            DayMetrics m = computeDay(day, days, strainByDay, sleepByDay, stress, out);
             strainByDay.put(day.date, m.strain());
             sleepByDay.put(day.date, m.sleepHours());
             out.add(m);
@@ -59,7 +60,8 @@ public final class MetricsEngine {
     }
 
     private DayMetrics computeDay(DayRecord day, NavigableMap<LocalDate, DayRecord> days,
-                                  Map<LocalDate, Double> strainByDay, Map<LocalDate, Double> sleepByDay) {
+                                  Map<LocalDate, Double> strainByDay, Map<LocalDate, Double> sleepByDay,
+                                  Stress stress, List<DayMetrics> previous) {
         NavigableMap<LocalDate, DayRecord> history = days.subMap(day.date.minusDays(BASELINE_DAYS), true, day.date, false);
         int maxHr = profile.effectiveMaxHeartRate();
         Baseline rhrBase = Baseline.of(history, d -> d.restingHeartRate);
@@ -92,10 +94,12 @@ public final class MetricsEngine {
         Baseline hrvBase = Baseline.of(history, d -> d.hrvMs == null || d.hrvMs <= 0 ? null : Math.log(d.hrvMs));
         Baseline respBase = Baseline.of(history, d -> d.respiratoryRate);
         List<String> flags = new ArrayList<>();
+        Double hrvZ = day.hrvMs == null || day.hrvMs <= 0 || hrvBase.n() < MIN_BASELINE ? null
+                : clamp((Math.log(day.hrvMs) - hrvBase.mean()) / Math.max(hrvBase.sd(), 0.08), -3, 3);
         Integer recovery = null;
         String zone = "CALIBRATING";
-        if (day.hrvMs != null && day.hrvMs > 0 && hrvBase.n() >= MIN_BASELINE) {
-            double zHrv = clamp((Math.log(day.hrvMs) - hrvBase.mean()) / Math.max(hrvBase.sd(), 0.08), -3, 3);
+        if (hrvZ != null) {
+            double zHrv = hrvZ;
             Double zRhr = day.restingHeartRate == null || rhrBase.n() < MIN_BASELINE ? null
                     : clamp(-(day.restingHeartRate - rhrBase.mean()) / Math.max(rhrBase.sd(), 1.5), -3, 3);
             Double zSleep = sleepPerf == null ? null : clamp((sleepPerf / 100.0 - 0.85) / 0.10, -3, 1.5);
@@ -131,7 +135,8 @@ public final class MetricsEngine {
                 main == null ? null : (int) Math.round(main.efficiency() * 100),
                 main == null ? Map.of() : main.stageMinutes(),
                 main == null ? null : main.start().format(HM), main == null ? null : main.end().format(HM),
-                napMinutes, day.steps);
+                napMinutes, day.steps, stress.compute(day, rhr, hrvZ),
+                BodyAge.compute(day.date, previous, profile.age()));
     }
 
     /**
