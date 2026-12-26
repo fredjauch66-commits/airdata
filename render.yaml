@@ -2,7 +2,7 @@
 # Free web service + external Postgres (Neon) + external scheduler (cron-job.org). See README.md "Hosting".
 services:
   - type: web
-    name: airdata
+    name: airdata-bigr
     runtime: docker
     plan: free
     region: oregon
